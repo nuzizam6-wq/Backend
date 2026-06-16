@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ChatKu</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0f1117;--surface:#1a1d27;--surface2:#22263a;--border:#2a2f45;
+  --accent:#6c63ff;--accent2:#a78bfa;--green:#22c55e;--red:#ef4444;
+  --text:#e8eaf0;--text2:#8b92a8;--font:'Inter',sans-serif;
+}
+body{font-family:var(--font);background:var(--bg);color:var(--text);height:100dvh;display:flex;align-items:center;justify-content:center;overflow:hidden}
+
+/* ── AUTH ── */
+#auth-screen{width:100%;max-width:420px;padding:24px;animation:fadeUp .4s ease}
+.auth-logo{text-align:center;margin-bottom:32px}
+.auth-logo .icon{width:64px;height:64px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:20px;display:inline-flex;align-items:center;justify-content:center;font-size:32px;margin-bottom:12px;box-shadow:0 8px 32px rgba(108,99,255,.4)}
+.auth-logo h1{font-size:28px;font-weight:700;letter-spacing:-.5px}
+.auth-logo p{color:var(--text2);font-size:14px;margin-top:4px}
+.auth-tabs{display:flex;background:var(--surface);border-radius:12px;padding:4px;margin-bottom:24px}
+.auth-tab{flex:1;padding:10px;border:none;background:transparent;color:var(--text2);font-family:var(--font);font-size:14px;font-weight:500;cursor:pointer;border-radius:10px;transition:all .2s}
+.auth-tab.active{background:var(--accent);color:#fff}
+.form-group{margin-bottom:14px}
+.form-group label{display:block;font-size:12px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
+.form-group input{width:100%;padding:13px 16px;background:var(--surface);border:1.5px solid var(--border);border-radius:12px;color:var(--text);font-family:var(--font);font-size:15px;outline:none;transition:border-color .2s}
+.form-group input:focus{border-color:var(--accent)}
+.form-group input::placeholder{color:var(--text2)}
+.avatar-picker{display:flex;gap:8px;flex-wrap:wrap}
+.avatar-option{width:42px;height:42px;border-radius:50%;border:2.5px solid transparent;cursor:pointer;font-size:20px;display:flex;align-items:center;justify-content:center;background:var(--surface2);transition:all .2s}
+.avatar-option.selected{border-color:var(--accent);box-shadow:0 0 0 3px rgba(108,99,255,.3)}
+.btn-primary{width:100%;padding:14px;background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;border-radius:12px;color:#fff;font-family:var(--font);font-size:15px;font-weight:600;cursor:pointer;margin-top:8px;transition:opacity .2s,transform .1s;box-shadow:0 4px 20px rgba(108,99,255,.35)}
+.btn-primary:hover{opacity:.9}
+.btn-primary:active{transform:scale(.98)}
+.btn-primary:disabled{opacity:.5;cursor:not-allowed}
+.error-msg{background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.3);color:#fca5a5;border-radius:10px;padding:10px 14px;font-size:13px;margin-bottom:12px;display:none}
+
+/* ── APP ── */
+#app{display:none;width:100%;height:100dvh;max-width:960px;margin:0 auto}
+.app-layout{display:grid;grid-template-columns:300px 1fr;height:100%}
+
+/* ── SIDEBAR ── */
+.sidebar{background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden}
+.sidebar-header{padding:16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px}
+.my-avatar{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:22px;cursor:pointer;flex-shrink:0}
+.my-info{flex:1;min-width:0}
+.my-name{font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.my-status{font-size:12px;color:var(--green);display:flex;align-items:center;gap:4px}
+.my-status::before{content:'●';font-size:8px}
+.sidebar-actions{display:flex;gap:4px}
+.icon-btn{width:36px;height:36px;border-radius:10px;border:none;background:var(--surface2);color:var(--text2);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:16px;transition:background .2s,color .2s}
+.icon-btn:hover{background:var(--border);color:var(--text)}
+.search-bar{padding:10px 16px;border-bottom:1px solid var(--border)}
+.search-bar input{width:100%;padding:9px 14px;background:var(--surface2);border:1.5px solid transparent;border-radius:10px;color:var(--text);font-family:var(--font);font-size:14px;outline:none;transition:border-color .2s}
+.search-bar input:focus{border-color:var(--accent)}
+.search-bar input::placeholder{color:var(--text2)}
+.contacts-list{flex:1;overflow-y:auto}
+.contacts-list::-webkit-scrollbar{width:4px}
+.contacts-list::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+.section-label{padding:10px 16px 4px;font-size:11px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.8px}
+.contact-item{display:flex;align-items:center;gap:12px;padding:10px 16px;cursor:pointer;transition:background .15s}
+.contact-item:hover{background:var(--surface2)}
+.contact-item.active{background:rgba(108,99,255,.15);border-left:3px solid var(--accent)}
+.contact-avatar{width:44px;height:44px;border-radius:50%;background:var(--surface2);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;position:relative}
+.online-dot{position:absolute;bottom:1px;right:1px;width:11px;height:11px;background:var(--text2);border-radius:50%;border:2px solid var(--surface)}
+.online-dot.on{background:var(--green)}
+.contact-info{flex:1;min-width:0}
+.contact-name{font-weight:500;font-size:14px}
+.contact-preview{font-size:12px;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.contact-meta{text-align:right;flex-shrink:0}
+.contact-time{font-size:11px;color:var(--text2)}
+.unread-badge{display:inline-block;background:var(--accent);color:#fff;font-size:11px;font-weight:600;border-radius:10px;padding:1px 7px;margin-top:4px}
+
+/* ── CHAT ── */
+.chat-area{display:flex;flex-direction:column;background:var(--bg);position:relative}
+.chat-empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--text2);gap:12px}
+.chat-empty .icon{font-size:48px;opacity:.4}
+.chat-header{display:flex;align-items:center;gap:12px;padding:12px 20px;border-bottom:1px solid var(--border);background:var(--surface)}
+.chat-header .back-btn{display:none;background:none;border:none;color:var(--text);cursor:pointer;font-size:20px;padding:4px}
+.chat-contact-info{flex:1}
+.chat-contact-name{font-weight:600;font-size:15px}
+.chat-contact-status{font-size:12px;color:var(--text2);transition:color .3s}
+.chat-contact-status.online{color:var(--green)}
+.messages-container{flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:6px}
+.messages-container::-webkit-scrollbar{width:4px}
+.messages-container::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+.msg-date-divider{text-align:center;margin:10px 0}
+.msg-date-divider span{background:var(--surface);color:var(--text2);font-size:11px;padding:4px 12px;border-radius:20px;font-weight:500}
+.msg{display:flex;max-width:68%;animation:fadeUp .2s ease}
+.msg.out{align-self:flex-end}
+.msg.in{align-self:flex-start}
+.bubble{padding:10px 14px;border-radius:18px;font-size:14px;line-height:1.5;word-break:break-word}
+.msg.out .bubble{background:var(--accent);color:#fff;border-bottom-right-radius:4px}
+.msg.in .bubble{background:var(--surface2);color:var(--text);border-bottom-left-radius:4px;border:1px solid var(--border)}
+.bubble-time{font-size:10px;opacity:.65;margin-top:4px;display:flex;align-items:center;gap:3px;justify-content:flex-end}
+.msg.in .bubble-time{justify-content:flex-start}
+.tick{font-size:10px}
+.tick.read{color:#a78bfa}
+
+.typing-indicator{align-self:flex-start;background:var(--surface2);border:1px solid var(--border);padding:10px 16px;border-radius:18px;border-bottom-left-radius:4px;display:none;align-items:center;gap:5px}
+.typing-dot{width:7px;height:7px;background:var(--text2);border-radius:50%;animation:bounce .8s infinite}
+.typing-dot:nth-child(2){animation-delay:.15s}
+.typing-dot:nth-child(3){animation-delay:.3s}
+@keyframes bounce{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-5px)}}
+
+.chat-input-area{padding:14px 16px;border-top:1px solid var(--border);background:var(--surface);display:flex;align-items:flex-end;gap:10px}
+.input-wrapper{flex:1;background:var(--surface2);border:1.5px solid var(--border);border-radius:24px;display:flex;align-items:flex-end;padding:6px 6px 6px 16px;gap:6px;transition:border-color .2s}
+.input-wrapper:focus-within{border-color:var(--accent)}
+#msg-input{flex:1;background:none;border:none;outline:none;color:var(--text);font-family:var(--font);font-size:14px;resize:none;max-height:120px;line-height:1.5;padding:4px 0}
+#msg-input::placeholder{color:var(--text2)}
+.emoji-btn{background:none;border:none;font-size:20px;cursor:pointer;padding:4px;flex-shrink:0;opacity:.7;transition:opacity .2s}
+.emoji-btn:hover{opacity:1}
+.send-btn{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;color:#fff;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:transform .15s,opacity .2s;box-shadow:0 4px 12px rgba(108,99,255,.4)}
+.send-btn:hover{opacity:.9}
+.send-btn:active{transform:scale(.92)}
+
+.emoji-panel{position:absolute;bottom:80px;left:20px;background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:12px;display:none;flex-wrap:wrap;gap:4px;width:260px;box-shadow:0 8px 32px rgba(0,0,0,.4);z-index:10;animation:fadeUp .15s ease}
+.emoji-panel span{font-size:22px;cursor:pointer;padding:4px;border-radius:6px;transition:background .15s}
+.emoji-panel span:hover{background:var(--surface2)}
+
+/* ── MODAL ── */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(4px);z-index:100;align-items:center;justify-content:center}
+.modal{background:var(--surface);border-radius:20px;padding:24px;width:360px;border:1px solid var(--border);animation:fadeUp .25s ease}
+.modal h3{font-size:18px;font-weight:700;margin-bottom:16px}
+.modal-close{float:right;cursor:pointer;opacity:.6;font-size:20px;background:none;border:none;color:var(--text)}
+.profile-modal{text-align:center;padding:32px 24px}
+.profile-modal .big-avatar{width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:42px;margin:0 auto 12px}
+.btn-danger{width:100%;padding:12px;background:rgba(239,68,68,.15);border:1px solid rgba(239,68,68,.3);border-radius:12px;color:#fca5a5;font-family:var(--font);font-size:14px;font-weight:600;cursor:pointer;margin-top:12px;transition:background .2s}
+.btn-danger:hover{background:rgba(239,68,68,.25)}
+
+/* ── WS STATUS ── */
+.ws-status{position:fixed;top:12px;left:50%;transform:translateX(-50%);background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:6px 16px;font-size:12px;display:none;align-items:center;gap:6px;z-index:999;box-shadow:0 4px 20px rgba(0,0,0,.3)}
+.ws-dot{width:8px;height:8px;border-radius:50%;background:var(--red)}
+.ws-dot.on{background:var(--green)}
+
+@media(max-width:640px){
+  .app-layout{grid-template-columns:1fr}
+  .sidebar{display:flex}
+  .chat-area{display:none;position:fixed;inset:0;z-index:10}
+  .chat-area.open{display:flex}
+  .chat-header .back-btn{display:flex;align-items:center}
+}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:10px 20px;border-radius:12px;font-size:13px;opacity:0;transition:all .3s;z-index:999;pointer-events:none}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+
+<!-- WS STATUS BAR -->
+<div class="ws-status" id="ws-status">
+  <div class="ws-dot" id="ws-dot"></div>
+  <span id="ws-label">Menghubungkan...</span>
+</div>
+
+<!-- AUTH -->
+<div id="auth-screen">
+  <div class="auth-logo">
+    <div class="icon">💬</div>
+    <h1>ChatKu</h1>
+    <p>Pesan ringan, cepat, langsung jalan</p>
+  </div>
+  <div class="auth-tabs">
+    <button class="auth-tab active" onclick="switchTab('login')">Masuk</button>
+    <button class="auth-tab" onclick="switchTab('register')">Daftar</button>
+  </div>
+  <div id="error-box" class="error-msg"></div>
+
+  <div id="tab-login">
+    <div class="form-group"><label>Username</label><input type="text" id="login-username" placeholder="username kamu" autocomplete="off"></div>
+    <div class="form-group"><label>Password</label><input type="password" id="login-password" placeholder="password"></div>
+    <button class="btn-primary" id="btn-login" onclick="doLogin()">Masuk →</button>
+  </div>
+
+  <div id="tab-register" style="display:none">
+    <div class="form-group"><label>Nama Tampilan</label><input type="text" id="reg-name" placeholder="nama kamu" maxlength="24"></div>
+    <div class="form-group"><label>Username</label><input type="text" id="reg-username" placeholder="unik, tanpa spasi" maxlength="20"></div>
+    <div class="form-group"><label>Password</label><input type="password" id="reg-password" placeholder="minimal 4 karakter"></div>
+    <div class="form-group"><label>Pilih Avatar</label><div class="avatar-picker" id="avatar-picker"></div></div>
+    <button class="btn-primary" id="btn-register" onclick="doRegister()">Buat Akun →</button>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <div class="app-layout">
+    <div class="sidebar">
+      <div class="sidebar-header">
+        <div class="my-avatar" id="my-avatar" onclick="openProfile()"></div>
+        <div class="my-info">
+          <div class="my-name" id="my-name"></div>
+          <div class="my-status">Online</div>
+        </div>
+        <div class="sidebar-actions">
+          <button class="icon-btn" title="Tambah kontak" onclick="openAddContact()">➕</button>
+          <button class="icon-btn" title="Keluar" onclick="doLogout()">🚪</button>
+        </div>
+      </div>
+      <div class="search-bar"><input type="text" placeholder="🔍  Cari kontak..." id="search-input" oninput="filterContacts()"></div>
+      <div class="contacts-list" id="contacts-list"></div>
+    </div>
+
+    <div class="chat-area" id="chat-area">
+      <div class="chat-empty" id="chat-empty"><div class="icon">👋</div><p>Pilih kontak untuk mulai chat</p></div>
+      <div id="chat-main" style="display:none;flex-direction:column;height:100%;flex:1">
+        <div class="chat-header">
+          <button class="back-btn" onclick="closeChat()">←</button>
+          <div id="chat-avatar" style="font-size:26px;width:40px;height:40px;border-radius:50%;background:var(--surface2);display:flex;align-items:center;justify-content:center;flex-shrink:0"></div>
+          <div class="chat-contact-info">
+            <div class="chat-contact-name" id="chat-name"></div>
+            <div class="chat-contact-status" id="chat-status">Offline</div>
+          </div>
+          <button class="icon-btn" title="Hapus kontak" onclick="deleteContact()">🗑️</button>
+        </div>
+        <div class="messages-container" id="messages-container">
+          <div class="typing-indicator" id="typing-indicator">
+            <div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div>
+          </div>
+        </div>
+        <div class="emoji-panel" id="emoji-panel"></div>
+        <div class="chat-input-area">
+          <div class="input-wrapper">
+            <textarea id="msg-input" rows="1" placeholder="Ketik pesan..." oninput="autoResize(this);onTyping()" onkeydown="handleKey(event)"></textarea>
+            <button class="emoji-btn" onclick="toggleEmoji()">😊</button>
+          </div>
+          <button class="send-btn" onclick="sendMessage()">➤</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ADD CONTACT MODAL -->
+<div class="modal-overlay" id="modal-add">
+  <div class="modal">
+    <button class="modal-close" onclick="closeAddContact()">✕</button>
+    <h3>➕ Tambah Kontak</h3>
+    <div class="form-group"><label>Username Kontak</label><input type="text" id="add-username" placeholder="username orang yang mau ditambah"></div>
+    <div id="add-error" class="error-msg"></div>
+    <button class="btn-primary" onclick="addContact()">Tambahkan</button>
+  </div>
+</div>
+
+<!-- PROFILE MODAL -->
+<div class="modal-overlay" id="modal-profile">
+  <div class="modal profile-modal">
+    <button class="modal-close" onclick="closeProfile()">✕</button>
+    <div class="big-avatar" id="profile-big-avatar"></div>
+    <h3 id="profile-name" style="margin:0 0 4px"></h3>
+    <p id="profile-username" style="color:var(--text2);font-size:13px;margin-bottom:20px"></p>
+    <div class="form-group" style="text-align:left"><label>Ganti Nama</label><input type="text" id="edit-name" maxlength="24"></div>
+    <div class="form-group" style="text-align:left"><label>Ganti Avatar</label><div class="avatar-picker" id="edit-avatar-picker"></div></div>
+    <button class="btn-primary" onclick="saveProfile()">Simpan Perubahan</button>
+    <button class="btn-danger" onclick="doLogout()">Keluar dari Akun</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ══════════════════════════════════════════
+// CONFIG – ganti sesuai alamat server kamu
+// ══════════════════════════════════════════
+const API = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
+  ? `http://${window.location.hostname}:3000/api`
+  : `${window.location.origin}/api`;
+
+const WS_URL = API.replace(/^http/, 'ws').replace('/api', '/ws');
+
+const AVATARS = ['😀','😎','🥸','🤩','😇','🦊','🐻','🐼','🐸','🦁','🐯','🦄','🎃','👾','🤖','🎯'];
+const EMOJIS  = ['😀','😂','🥰','😎','😭','🤔','👍','❤️','🔥','✨','😅','🤣','😍','🥳','🎉','💯','😤','🤡','👀','💀','🙈','😴','🤯','🫡'];
+
+// ══════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════
+let me = null;          // { username, name, avatar, token }
+let ws = null;
+let activeContact = null;
+let contacts = [];
+let selectedAvatar = AVATARS[0];
+let typingTimer = null;
+let onlineUsers = new Set();
+let messages = {};     // { username: [msg,...] }
+
+// ══════════════════════════════════════════
+// API HELPER
+// ══════════════════════════════════════════
+async function api(method, path, body) {
+  const opts = {
+    method,
+    headers: { 'Content-Type': 'application/json' },
+  };
+  if (me?.token) opts.headers['Authorization'] = `Bearer ${me.token}`;
+  if (body) opts.body = JSON.stringify(body);
+  const r = await fetch(API + path, opts);
+  const data = await r.json();
+  if (!r.ok) throw new Error(data.error || 'Server error');
+  return data;
+}
+
+// ══════════════════════════════════════════
+// AUTH
+// ══════════════════════════════════════════
+function switchTab(tab) {
+  document.getElementById('tab-login').style.display    = tab === 'login' ? '' : 'none';
+  document.getElementById('tab-register').style.display = tab === 'register' ? '' : 'none';
+  document.querySelectorAll('.auth-tab').forEach((b,i) => b.classList.toggle('active', (i===0)===(tab==='login')));
+  hideError();
+}
+
+function showError(msg) {
+  const e = document.getElementById('error-box');
+  e.textContent = msg; e.style.display = 'block';
+}
+function hideError() { document.getElementById('error-box').style.display = 'none'; }
+
+async function doRegister() {
+  const name     = document.getElementById('reg-name').value.trim();
+  const username = document.getElementById('reg-username').value.trim();
+  const password = document.getElementById('reg-password').value;
+  hideError();
+
+  const btn = document.getElementById('btn-register');
+  btn.disabled = true; btn.textContent = 'Mendaftar...';
+
+  try {
+    const data = await api('POST', '/register', { name, username, password, avatar: selectedAvatar });
+    me = { ...data.user, token: data.token };
+    localStorage.setItem('chatku_me', JSON.stringify(me));
+    showApp();
+  } catch(e) {
+    showError(e.message);
+  } finally {
+    btn.disabled = false; btn.textContent = 'Buat Akun →';
+  }
+}
+
+async function doLogin() {
+  const username = document.getElementById('login-username').value.trim();
+  const password = document.getElementById('login-password').value;
+  hideError();
+
+  const btn = document.getElementById('btn-login');
+  btn.disabled = true; btn.textContent = 'Masuk...';
+
+  try {
+    const data = await api('POST', '/login', { username, password });
+    me = { ...data.user, token: data.token };
+    localStorage.setItem('chatku_me', JSON.stringify(me));
+    showApp();
+  } catch(e) {
+    showError(e.message);
+  } finally {
+    btn.disabled = false; btn.textContent = 'Masuk →';
+  }
+}
+
+function doLogout() {
+  if (ws) ws.close();
+  me = null; activeContact = null; contacts = []; messages = {}; onlineUsers.clear();
+  localStorage.removeItem('chatku_me');
+  closeProfile();
+  document.getElementById('auth-screen').style.display = '';
+  document.getElementById('app').style.display = 'none';
+}
+
+// ══════════════════════════════════════════
+// APP
+// ══════════════════════════════════════════
+async function showApp() {
+  document.getElementById('auth-screen').style.display = 'none';
+  document.getElementById('app').style.display = '';
+  document.getElementById('my-avatar').textContent = me.avatar;
+  document.getElementById('my-name').textContent = me.name;
+
+  buildEmojiPanel();
+  setupAvatarPickers();
+  await loadContacts();
+  connectWs();
+}
+
+async function loadContacts() {
+  try {
+    contacts = await api('GET', '/contacts');
+    renderContacts();
+  } catch(e) {
+    console.error('load contacts:', e);
+  }
+}
+
+function renderContacts(filter = '') {
+  const list = document.getElementById('contacts-list');
+  const filtered = contacts.filter(c =>
+    c.name.toLowerCase().includes(filter.toLowerCase()) ||
+    c.username.toLowerCase().includes(filter.toLowerCase())
+  );
+
+  if (filtered.length === 0) {
+    list.innerHTML = `<div style="padding:24px 16px;text-align:center;color:var(--text2);font-size:13px">${filter ? 'Tidak ditemukan' : 'Belum ada kontak.<br>Klik ➕ untuk tambah.'}</div>`;
+    return;
+  }
+
+  list.innerHTML = '<div class="section-label">Kontak</div>';
+  filtered.forEach(c => {
+    const last = c.lastMessage;
+    const isOnline = onlineUsers.has(c.username);
+    const item = document.createElement('div');
+    item.className = 'contact-item' + (activeContact === c.username ? ' active' : '');
+    item.onclick = () => openChat(c.username);
+    item.innerHTML = `
+      <div class="contact-avatar">
+        ${c.avatar}
+        <div class="online-dot ${isOnline ? 'on' : ''}"></div>
+      </div>
+      <div class="contact-info">
+        <div class="contact-name">${esc(c.name)}</div>
+        <div class="contact-preview">${last ? (last.from_user === me.username ? '✓ ' : '') + esc(last.text) : 'Belum ada pesan'}</div>
+      </div>
+      <div class="contact-meta">
+        <div class="contact-time">${last ? fmtTime(last.sent_at) : ''}</div>
+        ${c.unread > 0 ? `<div class="unread-badge">${c.unread}</div>` : ''}
+      </div>`;
+    list.appendChild(item);
+  });
+}
+
+function filterContacts() {
+  renderContacts(document.getElementById('search-input').value);
+}
+
+// ══════════════════════════════════════════
+// CHAT
+// ══════════════════════════════════════════
+async function openChat(username) {
+  const contact = contacts.find(c => c.username === username);
+  if (!contact) return;
+
+  activeContact = username;
+  document.getElementById('chat-empty').style.display = 'none';
+  const main = document.getElementById('chat-main');
+  main.style.display = 'flex';
+  document.getElementById('chat-area').classList.add('open');
+
+  document.getElementById('chat-avatar').textContent = contact.avatar;
+  document.getElementById('chat-name').textContent = contact.name;
+
+  const statusEl = document.getElementById('chat-status');
+  statusEl.textContent = onlineUsers.has(username) ? 'Online' : 'Offline';
+  statusEl.className = 'chat-contact-status' + (onlineUsers.has(username) ? ' online' : '');
+
+  renderContacts(document.getElementById('search-input').value);
+
+  // Load messages
+  try {
+    const msgs = await api('GET', `/messages/${username}`);
+    messages[username] = msgs;
+    // Update unread count di contacts
+    const c = contacts.find(x => x.username === username);
+    if (c) c.unread = 0;
+    renderMessages();
+    // Kirim event read ke server via WS
+    wsSend({ type: 'read', from: username });
+  } catch(e) { console.error(e); }
+}
+
+function closeChat() {
+  activeContact = null;
+  document.getElementById('chat-area').classList.remove('open');
+  document.getElementById('chat-empty').style.display = '';
+  document.getElementById('chat-main').style.display = 'none';
+}
+
+function renderMessages() {
+  const msgs = messages[activeContact] || [];
+  const container = document.getElementById('messages-container');
+  const typing = document.getElementById('typing-indicator');
+  container.innerHTML = '';
+  container.appendChild(typing);
+
+  let lastDate = '';
+  msgs.forEach(m => {
+    const d = new Date(m.sent_at).toLocaleDateString('id-ID', {day:'numeric', month:'long'});
+    if (d !== lastDate) {
+      lastDate = d;
+      const div = document.createElement('div');
+      div.className = 'msg-date-divider';
+      div.innerHTML = `<span>${d}</span>`;
+      container.appendChild(div);
+    }
+    const isOut = m.from_user === me.username;
+    const el = document.createElement('div');
+    el.className = 'msg ' + (isOut ? 'out' : 'in');
+    const tick = isOut ? `<span class="tick ${m.read_at ? 'read' : ''}">✓✓</span>` : '';
+    el.innerHTML = `<div class="bubble">${esc(m.text)}<div class="bubble-time">${fmtTimeFull(m.sent_at)}${tick}</div></div>`;
+    container.appendChild(el);
+  });
+  container.scrollTop = container.scrollHeight;
+}
+
+function sendMessage() {
+  if (!activeContact) return;
+  const input = document.getElementById('msg-input');
+  const text = input.value.trim();
+  if (!text) return;
+
+  // Optimistic UI
+  const tempMsg = { id: Date.now(), from_user: me.username, to_user: activeContact, text, sent_at: Date.now(), read_at: null };
+  if (!messages[activeContact]) messages[activeContact] = [];
+  messages[activeContact].push(tempMsg);
+  renderMessages();
+
+  input.value = '';
+  autoResize(input);
+  hideEmojiPanel();
+
+  // Kirim via WebSocket
+  wsSend({ type: 'message', to: activeContact, text });
+
+  // Update last message di contacts
+  const c = contacts.find(x => x.username === activeContact);
+  if (c) c.lastMessage = { from_user: me.username, text, sent_at: Date.now() };
+  renderContacts(document.getElementById('search-input').value);
+}
+
+function handleKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+}
+
+// ══════════════════════════════════════════
+// TYPING INDICATOR
+// ══════════════════════════════════════════
+let typingSent = false;
+function onTyping() {
+  if (!activeContact) return;
+  if (!typingSent) {
+    wsSend({ type: 'typing', to: activeContact, isTyping: true });
+    typingSent = true;
+  }
+  clearTimeout(typingTimer);
+  typingTimer = setTimeout(() => {
+    wsSend({ type: 'typing', to: activeContact, isTyping: false });
+    typingSent = false;
+  }, 1500);
+}
+
+// ══════════════════════════════════════════
+// WEBSOCKET
+// ══════════════════════════════════════════
+function connectWs() {
+  const statusBar = document.getElementById('ws-status');
+  const dot = document.getElementById('ws-dot');
+  const label = document.getElementById('ws-label');
+
+  statusBar.style.display = 'flex';
+  label.textContent = 'Menghubungkan...';
+
+  ws = new WebSocket(`${WS_URL}?token=${me.token}`);
+
+  ws.onopen = () => {
+    dot.classList.add('on');
+    label.textContent = 'Terhubung';
+    setTimeout(() => statusBar.style.display = 'none', 2000);
+  };
+
+  ws.onclose = () => {
+    statusBar.style.display = 'flex';
+    dot.classList.remove('on');
+    label.textContent = 'Terputus – mencoba ulang...';
+    setTimeout(() => { if (me) connectWs(); }, 3000);
+  };
+
+  ws.onerror = () => {
+    statusBar.style.display = 'flex';
+    dot.classList.remove('on');
+    label.textContent = 'Gagal terhubung ke server';
+  };
+
+  ws.onmessage = ({ data }) => {
+    let msg;
+    try { msg = JSON.parse(data); } catch { return; }
+
+    switch(msg.type) {
+
+      case 'message': {
+        // Pesan masuk dari orang lain
+        const m = msg.message;
+        if (!messages[m.from_user]) messages[m.from_user] = [];
+        messages[m.from_user].push(m);
+
+        if (activeContact === m.from_user) {
+          renderMessages();
+          wsSend({ type: 'read', from: m.from_user });
+        } else {
+          // Tambah badge unread
+          const c = contacts.find(x => x.username === m.from_user);
+          if (c) { c.unread = (c.unread || 0) + 1; c.lastMessage = m; }
+          renderContacts(document.getElementById('search-input').value);
+          toast(`💬 ${m.from_user}: ${m.text.slice(0, 40)}`);
+        }
+        break;
+      }
+
+      case 'message_sent': {
+        // Konfirmasi pesan terkirim – replace temp msg dengan yang dari server
+        const m = msg.message;
+        if (messages[m.to_user]) {
+          const idx = messages[m.to_user].findLastIndex(x => x.from_user === me.username && x.text === m.text);
+          if (idx >= 0) messages[m.to_user][idx] = m;
+        }
+        if (activeContact === m.to_user) renderMessages();
+        break;
+      }
+
+      case 'typing': {
+        if (activeContact === msg.from) {
+          const t = document.getElementById('typing-indicator');
+          t.style.display = msg.isTyping ? 'flex' : 'none';
+          document.getElementById('messages-container').scrollTop = 99999;
+        }
+        break;
+      }
+
+      case 'read': {
+        // Lawan chat sudah baca pesan kita → update ticks
+        if (messages[msg.by]) {
+          messages[msg.by].forEach(m => {
+            if (m.from_user === me.username) m.read_at = Date.now();
+          });
+        }
+        if (activeContact === msg.by) renderMessages();
+        break;
+      }
+
+      case 'online_status': {
+        if (msg.online) onlineUsers.add(msg.username);
+        else onlineUsers.delete(msg.username);
+        renderContacts(document.getElementById('search-input').value);
+        if (activeContact === msg.username) {
+          const s = document.getElementById('chat-status');
+          s.textContent = msg.online ? 'Online' : 'Offline';
+          s.className = 'chat-contact-status' + (msg.online ? ' online' : '');
+        }
+        break;
+      }
+    }
+  };
+}
+
+function wsSend(data) {
+  if (ws?.readyState === 1) ws.send(JSON.stringify(data));
+}
+
+// ══════════════════════════════════════════
+// CONTACTS CRUD
+// ══════════════════════════════════════════
+function openAddContact() {
+  document.getElementById('modal-add').style.display = 'flex';
+  document.getElementById('add-username').value = '';
+  document.getElementById('add-error').style.display = 'none';
+}
+function closeAddContact() { document.getElementById('modal-add').style.display = 'none'; }
+
+async function addContact() {
+  const username = document.getElementById('add-username').value.trim();
+  const errBox = document.getElementById('add-error');
+  errBox.style.display = 'none';
+
+  try {
+    const contact = await api('POST', '/contacts', { username });
+    contacts.push({ ...contact, unread: 0, lastMessage: null });
+    renderContacts();
+    closeAddContact();
+    toast(`✅ ${contact.name} ditambahkan!`);
+  } catch(e) {
+    errBox.textContent = e.message; errBox.style.display = 'block';
+  }
+}
+
+async function deleteContact() {
+  if (!activeContact) return;
+  if (!confirm(`Hapus kontak @${activeContact}?`)) return;
+  try {
+    await api('DELETE', `/contacts/${activeContact}`);
+    contacts = contacts.filter(c => c.username !== activeContact);
+    closeChat();
+    renderContacts();
+    toast('Kontak dihapus');
+  } catch(e) { toast('Gagal hapus kontak'); }
+}
+
+// ══════════════════════════════════════════
+// PROFILE
+// ══════════════════════════════════════════
+function openProfile() {
+  document.getElementById('profile-big-avatar').textContent = me.avatar;
+  document.getElementById('profile-name').textContent = me.name;
+  document.getElementById('profile-username').textContent = '@' + me.username;
+  document.getElementById('edit-name').value = me.name;
+  document.querySelectorAll('#edit-avatar-picker .avatar-option').forEach(el =>
+    el.classList.toggle('selected', el.dataset.emoji === me.avatar));
+  document.getElementById('modal-profile').style.display = 'flex';
+}
+function closeProfile() { document.getElementById('modal-profile').style.display = 'none'; }
+
+async function saveProfile() {
+  const name = document.getElementById('edit-name').value.trim();
+  if (!name) return toast('Nama tidak boleh kosong');
+  const sel = document.querySelector('#edit-avatar-picker .avatar-option.selected');
+  const avatar = sel?.dataset.emoji || me.avatar;
+
+  try {
+    const updated = await api('PUT', '/me', { name, avatar });
+    me = { ...me, ...updated };
+    localStorage.setItem('chatku_me', JSON.stringify(me));
+    document.getElementById('my-avatar').textContent = me.avatar;
+    document.getElementById('my-name').textContent = me.name;
+    document.getElementById('profile-big-avatar').textContent = me.avatar;
+    document.getElementById('profile-name').textContent = me.name;
+    closeProfile();
+    toast('✅ Profil diperbarui!');
+  } catch(e) { toast('Gagal simpan: ' + e.message); }
+}
+
+// ══════════════════════════════════════════
+// EMOJI
+// ══════════════════════════════════════════
+function buildEmojiPanel() {
+  const p = document.getElementById('emoji-panel');
+  p.innerHTML = '';
+  EMOJIS.forEach(e => {
+    const s = document.createElement('span');
+    s.textContent = e;
+    s.onclick = () => { document.getElementById('msg-input').value += e; hideEmojiPanel(); };
+    p.appendChild(s);
+  });
+}
+function toggleEmoji() {
+  const p = document.getElementById('emoji-panel');
+  p.style.display = p.style.display === 'flex' ? 'none' : 'flex';
+}
+function hideEmojiPanel() { document.getElementById('emoji-panel').style.display = 'none'; }
+
+// ══════════════════════════════════════════
+// AVATAR PICKER
+// ══════════════════════════════════════════
+function setupAvatarPickers() {
+  ['avatar-picker', 'edit-avatar-picker'].forEach(id => {
+    const p = document.getElementById(id);
+    p.innerHTML = '';
+    AVATARS.forEach(a => {
+      const el = document.createElement('div');
+      el.className = 'avatar-option' + (a === selectedAvatar && id === 'avatar-picker' ? ' selected' : '');
+      el.textContent = a; el.dataset.emoji = a;
+      el.onclick = () => {
+        p.querySelectorAll('.avatar-option').forEach(e => e.classList.remove('selected'));
+        el.classList.add('selected');
+        if (id === 'avatar-picker') selectedAvatar = a;
+      };
+      p.appendChild(el);
+    });
+  });
+}
+
+// ══════════════════════════════════════════
+// UTILS
+// ══════════════════════════════════════════
+function fmtTime(ts) {
+  const d = new Date(ts), now = new Date();
+  if (d.toDateString() === now.toDateString())
+    return d.toLocaleTimeString('id-ID', {hour:'2-digit', minute:'2-digit'});
+  return d.toLocaleDateString('id-ID', {day:'numeric', month:'short'});
+}
+function fmtTimeFull(ts) { return new Date(ts).toLocaleTimeString('id-ID', {hour:'2-digit', minute:'2-digit'}); }
+function autoResize(el) { el.style.height = 'auto'; el.style.height = Math.min(el.scrollHeight, 120) + 'px'; }
+function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>'); }
+
+function toast(msg, dur = 3000) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), dur);
+}
+
+document.addEventListener('click', e => {
+  if (!e.target.closest('.emoji-btn') && !e.target.closest('#emoji-panel')) hideEmojiPanel();
+});
+document.querySelectorAll('.modal-overlay').forEach(o =>
+  o.addEventListener('click', e => { if (e.target === o) o.style.display = 'none'; }));
+
+// ══════════════════════════════════════════
+// BOOT
+// ══════════════════════════════════════════
+(function init() {
+  setupAvatarPickers();
+  const saved = localStorage.getItem('chatku_me');
+  if (saved) {
+    me = JSON.parse(saved);
+    showApp();
+  }
+})();
+</script>
+</body>
+</html>
